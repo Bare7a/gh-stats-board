@@ -242,10 +242,10 @@ describe("bringing back a replaced board", () => {
 
 test("the width follows the layout until someone picks their own", () => {
   const compact = after(start(), { type: "layout", layout: "compact" });
-  expect(compact.config.width).toBe(480);
+  expect(compact.config.width).toBe(500);
   expect(after(compact, { type: "layout", layout: "detailed" }).config.width).toBe(846);
-  const own = after(compact, { type: "change", change: { width: 500 } });
-  expect(after(own, { type: "layout", layout: "default" }).config.width).toBe(500);
+  const own = after(compact, { type: "change", change: { width: 510 } });
+  expect(after(own, { type: "layout", layout: "default" }).config.width).toBe(510);
 });
 
 describe("sections", () => {

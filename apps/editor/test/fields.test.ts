@@ -112,10 +112,11 @@ describe("half-typed values", () => {
     await visitor.click("Back to the theme's colours");
     expect(await visitor.run<string>(valueOf("Text"))).toBe(text);
 
+    await visitor.click("Frame");
     await visitor.click("See-through board");
-    await visitor.fill("Board", "#12");
+    await visitor.fill("Background", "#12");
     await visitor.click("See-through board");
-    expect(await visitor.run<string>(valueOf("Board"))).toBe("#00000000");
+    expect(await visitor.run<string>(valueOf("Background"))).toBe("#00000000");
   });
 });
 

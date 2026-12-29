@@ -48,6 +48,8 @@ export type IconsConfig = boolean | "sections" | "metrics";
 
 export interface ThemeConfig {
   name: ThemeName;
+  /** A box around the whole board. */
+  frame: boolean;
   radius: number;
   font: FontName;
   /** Replace the theme's colours on the dark board. */

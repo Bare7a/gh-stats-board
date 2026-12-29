@@ -232,7 +232,7 @@ describe.concurrent("render", () => {
     );
     const { stdout } = await sandbox.cli(["render"]);
     expect(stdout).toBe("img/night.svg\nimg/day.svg\n");
-    expect(await sandbox.read("img/day.svg")).toContain('width="480"');
+    expect(await sandbox.read("img/day.svg")).toContain('width="500"');
   });
 
   test("writes a pair for phones when the config wants one", async () => {

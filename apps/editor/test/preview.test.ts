@@ -23,7 +23,7 @@ describe("the preview", () => {
     expect(await visitor.run<number>("document.querySelectorAll('svg').length")).toBe(2);
     expect(await visitor.run<string>("document.body.innerText")).toContain("Sample data");
     const size = "document.querySelector('[data-testid=board-size]').textContent";
-    expect(await visitor.run<string>(size)).toBe("846 × 425 px, 28.4 KB dark, 28.4 KB light");
+    expect(await visitor.run<string>(size)).toBe("846 × 377 px, 28.1 KB dark, 28.1 KB light");
   });
 
   test("follows every control", async () => {
@@ -40,7 +40,7 @@ describe("the preview", () => {
     await expectBoard();
 
     await visitor.click("Compact");
-    Object.assign(expected, { layout: "compact", width: 480 });
+    Object.assign(expected, { layout: "compact", width: 500 });
     await expectBoard();
 
     await visitor.click("Move Metrics up");
@@ -71,6 +71,9 @@ describe("the preview", () => {
     await visitor.click("Titles");
     Object.assign(expected.theme, { name: "gruvbox", font: "mono" });
     expected.icons = "sections";
+    await expectBoard();
+    await visitor.click("Frame");
+    expected.theme.frame = true;
     await expectBoard();
 
     await visitor.fill("Width in px, from 320 to 1200", "600");
@@ -116,7 +119,7 @@ describe("the preview", () => {
     expect(await visitor.text()).not.toContain("Turn on the phone version");
     await visitor.click("Use the compact layout");
     expect(await visitor.focused()).toBe("Preview");
-    expect(await visitor.exportedConfig()).toEqual({ ...wide, layout: "compact", width: 480 });
+    expect(await visitor.exportedConfig()).toEqual({ ...wide, layout: "compact", width: 500 });
 
     // Not when its file name is taken.
     const output = { dark: "a.svg", light: "a-phone.svg", phone: false };

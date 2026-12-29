@@ -58,14 +58,17 @@ const sections = [
       ),
     ),
   ),
-  section("Fonts, icons and corners", [
+  section("Frames, fonts, icons and corners", [
+    ...THEMES.map((name) =>
+      board(`frame, ${THEME_COLORS[name].label}`, "developer", { theme: { name, frame: true } }),
+    ),
     ...FONTS.map((font) => board(`${font} font`, "developer", { theme: { font } })),
     ...([false, "sections", "metrics"] as const).map((icons) =>
       board(`icons: ${icons}`, "developer", { icons }),
     ),
     ...[0, 24].map((radius) => board(`radius ${radius}`, "developer", { theme: { radius } })),
-    board("see-through", "developer", {
-      theme: { dark: { background: "#00000000" }, light: { background: "#ffffff00" } },
+    board("see-through frame", "developer", {
+      theme: { frame: true, dark: { background: "#00000000" }, light: { background: "#ffffff00" } },
     }),
   ]),
   section("Hiding things", [

@@ -48,7 +48,7 @@ Small and quiet. The `compact` layout with 26 weeks and four metrics, without ic
 |---|---|---|
 | `default` | Contributions beside metrics, languages below | 846 |
 | `detailed` | Every section on its own row, with more room | 846 |
-| `compact` | The same rows, with smaller text and spacing | 480 |
+| `compact` | The same rows, with smaller text and spacing | 500 |
 
 - You set the width, from 320 to 1200. The height is whatever the content needs, so hiding something never leaves a gap.
 - 846 pixels is as wide as GitHub shows a profile README on a desktop.
@@ -68,7 +68,7 @@ In `default`, contributions and metrics share a row while they're next to each o
 
 - languages are between them,
 - the board is too narrow for both, or
-- most of the contributions card would stay empty: with only the graph next to ten or more metrics, or only one number next to a long list.
+- most of the contributions card would stay empty: with only the graph next to eleven or more metrics, or only one number next to a long list.
 
 ### The order inside contributions
 
@@ -134,6 +134,17 @@ theme:
 ```
 
 In the built-in themes, text has a contrast of at least 4.5 to 1 with what's behind it. The editor tells you when your own colours fall below that.
+
+### A frame
+
+GitHub already draws a box around your README, so the board has none of its own. For a board that's shown somewhere else, you can turn one on:
+
+```yaml
+theme:
+  frame: true
+```
+
+It has the theme's `background`, and the sections move in to make room.
 
 ## How the heatmap is shaded
 

@@ -13,7 +13,7 @@ import { problemWith } from "../state";
 import { Button, Choice, Status, TextField } from "./fields";
 
 const COLORS = [
-  ["background", "Board"],
+  ["background", "Background"],
   ["card", "Sections"],
   ["border", "Borders"],
   ["text", "Text"],
@@ -23,7 +23,7 @@ const COLORS = [
 
 const SHADES = ["Empty day", "Quiet day", "Normal day", "Busy day", "Busiest day"] as const;
 
-const SURFACES = { background: "the board", card: "sections" } as const;
+const SURFACES = { background: "number boxes", card: "sections" } as const;
 const TEXTS = { text: "Text", muted: "Quiet text" } as const;
 
 /** Colours that replace the theme's own, per board. */
@@ -85,9 +85,11 @@ export function ColorFields({
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => press({ ...own, background: "#00000000" })}>
-          See-through board
-        </Button>
+        {config.theme.frame && (
+          <Button onClick={() => press({ ...own, background: "#00000000" })}>
+            See-through board
+          </Button>
+        )}
         <Button isDisabled={Object.keys(own).length === 0} onClick={() => press({})}>
           Back to the theme's colours
         </Button>

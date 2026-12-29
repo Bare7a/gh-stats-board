@@ -43,7 +43,14 @@ output:
       show: ["graph", "total", "current_streak", "longest_streak"],
     });
     expect(languages).toEqual({ limit: 5, percentages: true, exclude: ["HTML"] });
-    expect(theme).toEqual({ name: "github", radius: 0, font: "system", dark: {}, light: {} });
+    expect(theme).toEqual({
+      name: "github",
+      frame: false,
+      radius: 0,
+      font: "system",
+      dark: {},
+      light: {},
+    });
     expect(output).toEqual({
       dark: "a.svg",
       light: "assets/gh-stats-board/light.svg",
@@ -78,8 +85,8 @@ output:
   test("the default width follows the layout", () => {
     expect(parsed("version: 1").width).toBe(846);
     expect(parsed("version: 1\nlayout: detailed").width).toBe(846);
-    expect(parsed("version: 1\nlayout: compact").width).toBe(480);
-    expect(parsed("version: 1\npreset: minimal").width).toBe(480);
+    expect(parsed("version: 1\nlayout: compact").width).toBe(500);
+    expect(parsed("version: 1\npreset: minimal").width).toBe(500);
     expect(parsed("version: 1\npreset: minimal\nlayout: default").width).toBe(846);
     expect(parsed("version: 1\nlayout: compact\nwidth: 600").width).toBe(600);
   });
@@ -159,7 +166,7 @@ test("presets hold what people rely on", () => {
       languages: false,
       icons: false,
       theme: "github",
-      width: 480,
+      width: 500,
     },
   });
 });
@@ -404,6 +411,12 @@ describe("problems", () => {
       "version: 1\ntheme:\n  name: gruvbx",
       "3:9",
       '`theme.name` is "gruvbx". It has to be github, catppuccin or gruvbox. Did you mean gruvbox?',
+    ],
+    [
+      "a frame that's neither on nor off",
+      "version: 1\ntheme:\n  frame: thin",
+      "3:10",
+      '`theme.frame` is "thin". It has to be true or false.',
     ],
     [
       "corners that are too round",
@@ -802,6 +815,7 @@ function randomConfig(random: () => number): Config {
     ...(maybe() ? { icons: pick([true, false, "sections", "metrics"] as const) } : {}),
     theme: {
       name: pick(THEMES),
+      frame: maybe(),
       radius: number(0, 24),
       font: pick(FONTS),
       dark: colors(),

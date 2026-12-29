@@ -16,7 +16,7 @@ export type Paint = Exclude<keyof ThemeColors, "graph"> | { shade: Shade } | { h
 
 export type SceneNode = Panel | Group | Block | Cells | Text | Icon;
 
-/** A filled, rounded box: the board, a section or a tile. */
+/** A filled, rounded box: a frame, a section or a tile. */
 export interface Panel {
   type: "panel";
   name: string;
@@ -75,7 +75,8 @@ export interface Icon {
 }
 
 export interface Scene {
-  board: Panel;
+  /** A panel if it has a frame. */
+  board: Panel | Group;
   /** CSS font stack for every text. */
   fontFamily: string;
   /** The size of most texts. */

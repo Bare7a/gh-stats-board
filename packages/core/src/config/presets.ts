@@ -61,10 +61,11 @@ export const PRESET_CONFIGS: Readonly<Record<PresetName, PresetConfig>> = {
 
 export const DEFAULT_PRESET: PresetName = "developer";
 
+/** At these, a year's squares sit on whole pixels, so they look sharp. */
 export const DEFAULT_WIDTHS: Readonly<Record<LayoutName, number>> = {
   default: 846,
   detailed: 846,
-  compact: 480,
+  compact: 500,
 };
 
 /** Defaults, then the preset, then the file. Groups merge, lists replace. */
@@ -88,6 +89,7 @@ export function resolveConfig(file: ConfigFile): Config {
     icons: file.icons ?? preset.icons,
     theme: {
       name: file.theme?.name ?? "github",
+      frame: file.theme?.frame ?? false,
       radius: file.theme?.radius ?? 12,
       font: file.theme?.font ?? "system",
       dark: withoutUndefined(file.theme?.dark ?? {}),

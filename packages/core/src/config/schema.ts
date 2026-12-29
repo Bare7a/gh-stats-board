@@ -59,7 +59,11 @@ const color = z
 
 const colorsSchema = z.strictObject(
   {
-    background: color.optional().describe("The board. `#00000000` makes it see-through."),
+    background: color
+      .optional()
+      .describe(
+        "Behind numbers, and around the sections if there's a `frame`. `#00000000` is see-through.",
+      ),
     card: color.optional().describe("Section backgrounds."),
     border: color.optional().describe("Outlines and dividers."),
     text: color.optional().describe("Main text."),
@@ -116,9 +120,16 @@ const languagesSchema = z.strictObject({
 const themeSchema = z.strictObject(
   {
     name: oneOf(THEMES).optional().meta({ description: "A built-in theme.", default: "github" }),
-    radius: wholeNumber(RADIUS)
-      .optional()
-      .meta({ description: "How round the corners are, in pixels.", default: 12 }),
+    frame: z.boolean({ error: "has to be true or false" }).optional().meta({
+      description:
+        "Whether to draw a box around the whole board. GitHub already draws one around your README.",
+      default: false,
+    }),
+    radius: wholeNumber(RADIUS).optional().meta({
+      description:
+        "How round a frame's corners are, in pixels. Sections and number boxes are a little less round.",
+      default: 12,
+    }),
     font: oneOf(FONTS).optional().meta({
       description: "The visitor's own system font, or their monospace font.",
       default: "system",
@@ -130,7 +141,7 @@ const themeSchema = z.strictObject(
       .optional()
       .describe("Colours that replace the theme's own on the light board."),
   },
-  { error: "has to be a group with name, radius, font, dark or light" },
+  { error: "has to be a group with name, frame, radius, font, dark or light" },
 );
 
 const svgPath = textWith(checkSvgPath, "has to be a path ending in .svg");
