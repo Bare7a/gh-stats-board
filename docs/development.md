@@ -66,11 +66,10 @@ CI also runs it against the real API on every push and once a week, and prints t
 
 ## The site
 
-`pages.yml` puts the editor and the JSON Schema on GitHub Pages whenever something they're made of changes on `master`. This has to be set up once, by the owner, and before the first push, or the workflow fails:
+`pages.yml` puts the editor and the JSON Schema on GitHub Pages whenever something they're made of changes on `master`. It's set up in two places:
 
-1. In **Settings → Pages**, set **Source** to **GitHub Actions**, and **Custom domain** to `gh-stats-board.bare7a.eu`. A `CNAME` file isn't needed, and GitHub would ignore it.
-2. At the domain's DNS provider, add a `CNAME` record for `gh-stats-board` that points to `bare7a.github.io`.
-3. Once GitHub has checked it, which can take a day, tick **Enforce HTTPS**.
+- In **Settings → Pages**, **Source** is **GitHub Actions**, **Custom domain** is `gh-stats-board.bare7a.eu`, and **Enforce HTTPS** is on. A `CNAME` file isn't needed, and GitHub would ignore it.
+- At Cloudflare, the domain has a `CNAME` record for `gh-stats-board` that points to `bare7a.github.io`. It has to stay on **DNS only**. Through Cloudflare's proxy, the site redirects in circles.
 
 The JSON Schema keeps its address on `bare7a.github.io`, because it's written in everyone's config. GitHub sends visitors from there to the custom domain, so it works either way, and it still would after a move to another one.
 
@@ -86,20 +85,6 @@ To release, open the **Actions** tab, pick **Release**, press **Run workflow** a
 4. creates the GitHub release,
 5. publishes the npm package.
 
-Nothing is public before step 3. If something fails after it, choose **Re-run failed jobs** on the same run, and it goes on from there. If step 3 itself fails because `master` has moved in the meantime, start a new run. A version like `1.3.0-beta.1` doesn't move `v1`, and goes to npm as `next`.
+Nothing is public before step 3. If something fails after it, choose **Re-run failed jobs** on the same run, and it goes on from there. If step 3 itself fails because `master` has moved in the meantime, start a new run. A version like `1.3.0-beta.1` doesn't move `v1`, and goes to npm as `next`. To try it, use its tag in your own profile repo once the run is green.
 
-### Before the first release
-
-These need the owner's accounts, and only once:
-
-1. Turn on **Private vulnerability reporting** in the repo's security settings, or the link for security issues leads nowhere.
-2. Publish the npm package by hand, because trusted publishing can only be set up for a package that exists:
-   ```sh
-   bun run build:package
-   cd packages/cli/dist
-   bun publish
-   ```
-3. In the package's settings on npm, add GitHub Actions as a trusted publisher: owner `Bare7a`, repo `gh-stats-board`, workflow `release.yml`. Under **Allowed actions**, choose `npm publish` too, because the default only allows staging. The next release has to follow within 2 days, or the setup expires.
-4. Run the release workflow with `1.0.0-beta.1`. It leaves `v1` alone, so it's a safe first try. Use that tag in your own profile repo and see if the board comes out right.
-5. Run it again with `1.0.0`.
-6. Edit that release on GitHub, tick **Publish this Action to the GitHub Marketplace** and accept the agreement.
+The workflow needs no npm token, because npm trusts it: in the package's settings there, `release.yml` is the trusted publisher, with `npm publish` under **Allowed actions**. If the file or the repo gets a new name, set that up again and release within 2 days, or it expires.
