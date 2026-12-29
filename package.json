@@ -1,0 +1,27 @@
+{
+  "name": "gh-stats-board-workspace",
+  "private": true,
+  "description": "Workspace for gh-stats-board: the core, GitHub client, CLI, Action and web editor.",
+  "license": "GPL-3.0-only",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "bun --config=apps/editor/bunfig.toml apps/editor/index.html",
+    "check": "bun check && bun lint && bun fmt --check",
+    "build": "bun run build:action && bun run build:package && bun run build:editor",
+    "build:action": "bun run --cwd packages/cli build:action",
+    "build:package": "bun run --cwd packages/cli build",
+    "build:editor": "bun run --cwd apps/editor build",
+    "generate": "bun scripts/generate.ts",
+    "gallery": "bun scripts/gallery.ts",
+    "tag-action": "bun scripts/tag-action.ts"
+  },
+  "devDependencies": {
+    "@gh-stats-board/core": "workspace:*",
+    "@types/bun": "1.5.0"
+  },
+  "packageManager": "bun@1.5.0"
+}

@@ -1,0 +1,52 @@
+# For every package.
+
+[install]
+exact = true
+
+[fmt]
+printWidth = 100
+sortImports = true
+sortPackageJson = true
+# Markdown is laid out by hand, samples are generated, and recorded answers stay as they came.
+ignorePatterns = ["*.md", "fixtures/*.json", "**/recorded/*.json"]
+
+[lint]
+typeAware = true
+maxWarnings = 0
+
+[lint.rules]
+eqeqeq = "error"
+"no-console" = "error"
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-non-null-assertion" = "error"
+"@typescript-eslint/switch-exhaustiveness-check" = [
+  "error",
+  { considerDefaultExhaustiveForUnions = true },
+]
+"@typescript-eslint/no-unnecessary-condition" = "error"
+"@typescript-eslint/consistent-type-imports" = "error"
+
+# `expect.any()` has no type to check.
+[[lint.overrides]]
+files = ["**/test/**"]
+rules = { "@typescript-eslint/no-unsafe-assignment" = "off" }
+
+# Core has no clock or chance. Its tsconfig.json keeps out Bun, Node and the DOM.
+[[lint.overrides]]
+files = ["packages/core/src/**"]
+[lint.overrides.rules]
+"no-restricted-properties" = [
+  "error",
+  { object = "Date", property = "now", message = "Core has no clock." },
+  { object = "Math", property = "random", message = "Core draws the same board every time." },
+]
+"no-restricted-syntax" = [
+  "error",
+  { selector = "NewExpression[callee.name='Date'][arguments.length=0]", message = "Core has no clock." },
+]
+"no-restricted-imports" = [
+  "error",
+  { patterns = [
+    { group = ["node:*", "bun", "bun:*", "@gh-stats-board/*"], message = "Core stays pure and imports nothing from the other packages." },
+  ] },
+]

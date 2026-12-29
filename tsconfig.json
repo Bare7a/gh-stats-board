@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/core/test" },
+    { "path": "packages/github" },
+    { "path": "packages/github/test" },
+    { "path": "packages/cli" },
+    { "path": "apps/editor/src" },
+    { "path": "apps/editor" },
+    { "path": "scripts" }
+  ]
+}

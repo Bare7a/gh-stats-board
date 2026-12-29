@@ -1,0 +1,19 @@
+name: ✨ Feature request
+description: An idea that would make gh-stats-board better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like gh-stats-board to do?
+      description: The problem it solves and how you picture it working. For something on the board, a sketch or a screenshot of a similar one helps.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Contributing
+      description: For a big change, wait for a reply on the approach before you start.
+      options:
+        - label: I'd like to build this myself

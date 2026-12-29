@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* Follows the visitor's theme. Components only use these names. */
+:root {
+  --page: #f6f8fa;
+  --panel: #ffffff;
+  --field: #ffffff;
+  --line: #d1d9e0;
+  --control-line: #818b98;
+  --ink: #1f2328;
+  --soft: #59636e;
+  --brand: #0969da;
+  --brand-ink: #ffffff;
+  --brand-soft: #ddf4ff;
+  --danger: #cf222e;
+  --danger-soft: #ffebe9;
+  --warn: #7d4e00;
+  --warn-soft: #fff8c5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #010409;
+    --panel: #0d1117;
+    --field: #151b23;
+    --line: #30363d;
+    --control-line: #656c76;
+    --ink: #f0f6fc;
+    --soft: #9198a1;
+    --brand: #58a6ff;
+    --brand-ink: #0d1117;
+    --brand-soft: #121d2f;
+    --danger: #ff7b72;
+    --danger-soft: #25171c;
+    --warn: #e3b341;
+    --warn-soft: #272115;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-control: var(--control-line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-sm text-ink antialiased;
+  }
+
+  /* One focus ring for everything. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    @apply cursor-pointer;
+  }
+
+  ::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+}

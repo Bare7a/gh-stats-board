@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The new version, such as 1.2.3
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Tag the Action and create the release
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # For the tags.
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # Nothing is public until the last step. Running it again goes on from there.
+      - name: Commit the version and tag the built Action
+        env:
+          VERSION: ${{ inputs.version }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: bun scripts/release.ts prepare "$VERSION"
+      - run: bun run build:package
+      - name: Pack the npm package
+        working-directory: packages/cli/dist
+        run: bun pm pack --destination "$RUNNER_TEMP/package"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/package
+          if-no-files-found: error
+          overwrite: true
+      - name: Push it all and create the GitHub release
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: bun scripts/release.ts publish "$VERSION"
+
+  # With npm's own CLI, because Bun can't do trusted publishing yet.
+  npm:
+    name: Publish the npm package
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Publish
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          # For trusted publishing.
+          npm install --global npm@^11.5.1
+          case "$VERSION" in
+            *-*) npm publish "./gh-stats-board-$VERSION.tgz" --tag next ;;
+            *) npm publish "./gh-stats-board-$VERSION.tgz" ;;
+          esac

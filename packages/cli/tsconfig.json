@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "lib": ["ESNext"]
+  },
+  "include": ["src", "test", "build.ts"],
+  "references": [{ "path": "../core" }, { "path": "../github" }]
+}

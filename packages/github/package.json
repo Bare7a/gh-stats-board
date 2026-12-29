@@ -1,0 +1,16 @@
+{
+  "name": "@gh-stats-board/github",
+  "private": true,
+  "description": "Fetches a user's public stats from GitHub's GraphQL API. Runs anywhere with fetch.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@gh-stats-board/core": "workspace:*"
+  }
+}
