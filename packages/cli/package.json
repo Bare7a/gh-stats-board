@@ -1,6 +1,6 @@
 {
   "name": "gh-stats-board",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0",
   "private": true,
   "description": "Draws a GitHub user's stats as one board for their profile README, dark and light.",
   "keywords": [
