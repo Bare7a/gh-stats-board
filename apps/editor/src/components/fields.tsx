@@ -260,7 +260,7 @@ export function TextField({
   check,
   tidy = (text) => text,
   onChange,
-  after,
+  button,
   isCode = false,
 }: {
   label: string;
@@ -274,8 +274,8 @@ export function TextField({
   /** How valid text ends up in the config. */
   tidy?: (text: string) => string;
   onChange: (text: string) => void;
-  /** At the end of the field, such as a button. */
-  after?: ReactNode;
+  /** At the end of the field. It wins over half-typed text, even if it sets what's set already. */
+  button?: { label: string; onClick: () => void };
   isCode?: boolean;
 }) {
   const id = useId();
@@ -319,7 +319,16 @@ export function TextField({
           onBlur={() => problem === undefined && setDraft(undefined)}
           className={`${FIELD} ${isCode ? "font-mono text-[13px]" : ""}`}
         />
-        {after}
+        {button !== undefined && (
+          <Button
+            onClick={() => {
+              setDraft(undefined);
+              button.onClick();
+            }}
+          >
+            {button.label}
+          </Button>
+        )}
       </div>
       {suggestions !== undefined && (
         <datalist id={`${id}-list`}>

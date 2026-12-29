@@ -35,6 +35,7 @@ export function ColorFields({
   onChange: (change: Partial<Config>) => void;
 }) {
   const [mode, setMode] = useState<Mode>("dark");
+  const [presses, setPresses] = useState(0);
   const own = config.theme[mode];
   const shown = resolveColors(config, mode);
 
@@ -42,6 +43,10 @@ export function ColorFields({
     theme: { ...config.theme, [mode]: colors },
   });
   const check = (colors: Partial<ThemeColors>) => problemWith(config, withColors(colors));
+  const press = (colors: Partial<ThemeColors>) => {
+    setPresses(presses + 1);
+    onChange(withColors(colors));
+  };
   const withShade = (index: number, color: string) => ({
     ...own,
     graph: shown.graph.map((shade, place) => (place === index ? color : shade)) as GraphColors,
@@ -58,8 +63,8 @@ export function ColorFields({
           { value: "light", label: "Light board" },
         ]}
       />
-      {/* The key drops half-typed colours when the board changes. */}
-      <div key={mode} className="space-y-2">
+      {/* The key drops half-typed colours when the board changes or a button is pressed. */}
+      <div key={`${mode} ${presses}`} className="space-y-2">
         {COLORS.map(([name, label]) => (
           <ColorRow
             key={name}
@@ -80,10 +85,10 @@ export function ColorFields({
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => onChange(withColors({ ...own, background: "#00000000" }))}>
+        <Button onClick={() => press({ ...own, background: "#00000000" })}>
           See-through board
         </Button>
-        <Button isDisabled={Object.keys(own).length === 0} onClick={() => onChange(withColors({}))}>
+        <Button isDisabled={Object.keys(own).length === 0} onClick={() => press({})}>
           Back to the theme's colours
         </Button>
       </div>

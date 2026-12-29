@@ -67,6 +67,10 @@ describe("half-typed values", () => {
     const zone = await visitor.run<string>("Intl.DateTimeFormat().resolvedOptions().timeZone");
     expect(await visitor.run<string>(valueOf("Time zone"))).toBe(zone);
     expect(await visitor.note("Time zone")).toBe("Decides when a new day starts.");
+    // Now it's set already.
+    await visitor.fill("Time zone", "Atlantis");
+    await visitor.click("Use mine");
+    expect(await visitor.run<string>(valueOf("Time zone"))).toBe(zone);
 
     // Waits for a change in a config that's gone by then.
     await visitor.fill("Dark board", own.output.light);
@@ -97,6 +101,21 @@ describe("half-typed values", () => {
     await visitor.click("Back to the theme's colours");
     expect(await visitor.focused()).toBe("Back to the theme's colours");
     expect(await visitor.exportedConfig()).toEqual(presetConfig("developer"));
+  });
+
+  test("half-typed colours give way to the buttons", async () => {
+    await using visitor = await Visitor.open();
+    await visitor.click("Change colours");
+    const text = await visitor.run<string>(valueOf("Text"));
+    await visitor.fill("Accent", "#ff00ff");
+    await visitor.fill("Text", "#12");
+    await visitor.click("Back to the theme's colours");
+    expect(await visitor.run<string>(valueOf("Text"))).toBe(text);
+
+    await visitor.click("See-through board");
+    await visitor.fill("Board", "#12");
+    await visitor.click("See-through board");
+    expect(await visitor.run<string>(valueOf("Board"))).toBe("#00000000");
   });
 });
 

@@ -135,13 +135,10 @@ function Settings({
           suggestions={TIME_ZONES}
           check={(timezone) => check({ timezone })}
           onChange={(timezone) => change({ timezone })}
-          after={
-            <Button
-              onClick={() => change({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}
-            >
-              Use mine
-            </Button>
-          }
+          button={{
+            label: "Use mine",
+            onClick: () => change({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+          }}
         />
         <Switch
           label="Count private work"

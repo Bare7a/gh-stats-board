@@ -140,11 +140,17 @@ export class Visitor implements AsyncDisposable {
   }
 
   async until(condition: string): Promise<void> {
+    let cause: unknown;
     for (let tries = 0; tries < 200; tries += 1) {
-      if (await this.run<boolean>(`Boolean(${condition})`)) return;
+      try {
+        if (await this.run<boolean>(`Boolean(${condition})`)) return;
+      } catch (error) {
+        // A page that reloads doesn't answer.
+        cause = error;
+      }
       await Bun.sleep(25);
     }
-    throw new Error(`Never happened: ${condition}`);
+    throw new Error(`Never happened: ${condition}`, { cause });
   }
 
   /** Marks an element for a real click. */
