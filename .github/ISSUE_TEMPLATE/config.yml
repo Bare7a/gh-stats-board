@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🔎 When something's wrong
+    url: https://github.com/Bare7a/gh-stats-board/blob/master/docs/troubleshooting.md
+    about: What the messages mean, and why a number can look different from what you expect.
+  - name: 🔒 Security issue
+    url: https://github.com/Bare7a/gh-stats-board/security/advisories/new
+    about: Report a vulnerability privately instead of in a public issue.

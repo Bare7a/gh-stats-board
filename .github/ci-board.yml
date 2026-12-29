@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://bare7a.github.io/gh-stats-board/schema/v1.json
+# CI draws this from the real API. It shows everything, so every query for public work has to work.
+version: 1
+preset: developer
+
+metrics:
+  - stars
+  - commits
+  - pull_requests
+  - merged_pull_requests
+  - reviews
+  - issues
+  - contributed_to
+  - repositories
+  - followers
+  - account_age
+  - contributions
+  - current_streak
+  - longest_streak
+
+languages:
+  limit: 10
+
+output:
+  dark: ci-board/dark.svg
+  light: ci-board/light.svg
+  phone: true

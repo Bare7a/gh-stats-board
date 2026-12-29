@@ -1,0 +1,48 @@
+name: gh-stats-board
+description: Draws your GitHub stats as one board for your profile README, dark and light, and keeps it up to date.
+author: Bare7a
+branding:
+  icon: bar-chart-2
+  color: green
+
+inputs:
+  token:
+    description: Reads your stats. The workflow's own token is enough, unless your board counts private work.
+    default: ${{ github.token }}
+  config:
+    description: Where the config is. Left out, it's .github/gh-stats-board.yml, or the developer preset if there's no such file.
+    default: ""
+  username:
+    description: Whose stats to show. Left out, it's the config's username, or else the owner of this repo.
+    default: ""
+  commit:
+    description: Whether to commit and push the board, true or false.
+    default: "true"
+  commit-message:
+    description: The message of that commit.
+    default: Update stats board
+
+outputs:
+  changed:
+    description: Whether the board changed, true or false.
+    value: ${{ steps.update.outputs.changed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version: 1.5.0
+
+    # With our own settings, or Bun would use the bunfig.toml and .env of the user's repo.
+    - name: Update the board
+      id: update
+      shell: bash
+      run: bun --config="$GITHUB_ACTION_PATH/bunfig.toml" --no-env-file "$GITHUB_ACTION_PATH/dist/action.js"
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_USERNAME: ${{ inputs.username }}
+        INPUT_COMMIT: ${{ inputs.commit }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit-message }}

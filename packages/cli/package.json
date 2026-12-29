@@ -1,0 +1,47 @@
+{
+  "name": "gh-stats-board",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Draws a GitHub user's stats as one board for their profile README, dark and light.",
+  "keywords": [
+    "cli",
+    "contributions",
+    "github",
+    "profile",
+    "readme",
+    "stats",
+    "svg"
+  ],
+  "homepage": "https://gh-stats-board.bare7a.eu/",
+  "bugs": "https://github.com/Bare7a/gh-stats-board/issues",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bare7a/gh-stats-board.git",
+    "directory": "packages/cli"
+  },
+  "bin": {
+    "gh-stats-board": "./src/main.ts"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./github": "./src/github.ts"
+  },
+  "scripts": {
+    "build": "bun build.ts",
+    "build:action": "bun build.ts --action",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@gh-stats-board/core": "workspace:*",
+    "@gh-stats-board/github": "workspace:*"
+  },
+  "engines": {
+    "bun": ">=1.5.0"
+  }
+}
