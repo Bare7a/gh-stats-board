@@ -20,7 +20,9 @@ interface Entry {
 /** One layout for both themes. The height follows from the content. */
 export function layoutBoard(config: Config, model: BoardModel): Scene {
   const spec = LAYOUT_SPECS[config.layout];
-  const { padding, gap } = spec.sizes;
+  const { gap } = spec.sizes;
+  const { frame } = config.theme;
+  const padding = frame ? spec.sizes.padding : 0;
   const context = createContext(config, spec.sizes);
   const sections = createSections(config, model, context);
   const inner = config.width - padding * 2;
@@ -44,15 +46,11 @@ export function layoutBoard(config: Config, model: BoardModel): Scene {
   }
 
   const box: Box = { x: 0, y: 0, width: config.width, height: y - gap + padding };
+  const board = { name: "board", box, children };
   return {
-    board: {
-      type: "panel",
-      name: "board",
-      box,
-      fill: "background",
-      radius: context.radius.board,
-      children,
-    },
+    board: frame
+      ? { type: "panel", ...board, fill: "background", radius: context.radius.board }
+      : { type: "group", ...board },
     fontFamily: context.meter.family,
     fontSize: context.sizes.label,
     title: `GitHub stats for ${model.login}`,

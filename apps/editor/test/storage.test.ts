@@ -60,10 +60,10 @@ describe("saved work", () => {
     expect(after(linked, { type: "undo" }).config).toEqual(custom);
     saveState(linked);
     expect(loadInitialState(undefined).config).toEqual(custom);
-    const changed = after(linked, { type: "change", change: { width: 500 } });
+    const changed = after(linked, { type: "change", change: { width: 510 } });
     saveState(changed);
     const next = loadInitialState(undefined);
-    expect(next.config.width).toBe(500);
+    expect(next.config.width).toBe(510);
     expect(after(next, { type: "undo" }).config).toEqual(custom);
   });
 

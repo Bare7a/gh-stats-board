@@ -156,7 +156,7 @@ describe("every SVG", () => {
       expect(Buffer.byteLength(dark)).toBeLessThan(40 * 1024);
     }
     for (const layout of LAYOUTS) {
-      for (const width of [320, 480, 700, 846, 1200]) {
+      for (const width of [320, 500, 700, 846, 1200]) {
         for (const theme of THEMES) {
           const board = renderBoard(
             config({ ...everything, layout, width, theme: { name: theme } }),
@@ -207,7 +207,7 @@ describe("names from GitHub", () => {
     const texts = elements(root)
       .filter(({ name }) => name === "text")
       .map(textOf);
-    expect(texts).toContain(`Quotes "&" <Tags> &amp; 'Apost… 17.3%`);
+    expect(texts).toContain(`Quotes "&" <Tags> &amp; 'Apostro… 17.3%`);
     const description = root.children.find(
       (child) => typeof child !== "string" && child.name === "desc",
     );
@@ -398,6 +398,13 @@ describe("settings change the picture", () => {
     expect(dark).toContain('fill="#abcdef"');
     expect(dark).not.toContain("#58a6ff");
     expect(light).not.toContain("#abcdef");
+  });
+
+  test("there's a frame only if the config asks for one", () => {
+    for (const frame of [true, false]) {
+      const { dark, height } = renderBoard(config({ theme: { frame } }), stats);
+      expect(dark.includes(`width="845" height="${height - 1}"`)).toBe(frame);
+    }
   });
 
   test("a radius of 0 leaves no round corner", () => {

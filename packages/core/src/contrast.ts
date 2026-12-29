@@ -24,8 +24,9 @@ export function contrastWarnings(config: Config): ContrastWarning[] {
 export function contrasts(config: Config, mode: Mode): ContrastWarning[] {
   const colors = resolveColors(config, mode);
   const background = parseHex(colors.background);
-  const card = blend(parseHex(colors.card), blend(background, parseHex(PAGE_COLORS[mode])));
-  // Only number boxes have the board's colour behind text, and they lie on a card.
+  const page = parseHex(PAGE_COLORS[mode]);
+  const card = blend(parseHex(colors.card), config.theme.frame ? blend(background, page) : page);
+  // Only number boxes have this colour behind text, and they lie on a card.
   const surfaces = { background: blend(background, card), card };
   return (["text", "muted"] as const).flatMap((color) =>
     (["background", "card"] as const).map((on) => {

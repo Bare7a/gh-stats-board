@@ -60,4 +60,11 @@ describe("custom colours", () => {
     expect(onCards?.ratio).toBe(onBoxes?.ratio as number);
     expect(contrastWarnings(clear)).toEqual([]);
   });
+
+  test("see-through sections show the frame behind them, or GitHub's page", () => {
+    const light = { background: "#000000", card: "#00000000", text: "#ffffff" };
+    const onCards = (frame: boolean) => contrasts(config({ theme: { frame, light } }), "light")[1];
+    expect(onCards(true)?.ratio).toBeCloseTo(21, 5);
+    expect(onCards(false)?.ratio).toBeCloseTo(1, 5);
+  });
 });

@@ -45,7 +45,7 @@ The first line gives you autocomplete and checks in VS Code (with the YAML exten
 | `timezone` | Such as `America/New_York` | `UTC` | Decides which day is today. |
 | `count_private` | `true`, `false` | `false` | Whether to also count work in private repos. That takes a token of your own. |
 | `layout` | `default`, `compact`, `detailed` | From the preset | How the sections are arranged. |
-| `width` | 320 to 1200 | 846, or 480 for `compact` | The board's width in pixels. The height follows from the content. |
+| `width` | 320 to 1200 | 846, or 500 for `compact` | The board's width in pixels. The height follows from the content. |
 | `order` | A list of `contributions`, `metrics`, `languages` | `[contributions, metrics, languages]` | Which section comes first, second and third. The ones you leave out follow in their usual order. |
 | `contributions` | `false`, or a group, see below | From the preset | The activity graph, the total and the streaks. `false` hides the section. |
 | `metrics` | `false`, or a list, see below | From the preset | Account metrics, shown in this order. `false` hides the section. |
@@ -101,7 +101,8 @@ Shares are bytes of code in your own repos, forks left out. Of each repo, the 20
 | Setting | Values | Default | |
 |---|---|---|---|
 | `name` | `github`, `catppuccin`, `gruvbox` | `github` | A built-in theme. |
-| `radius` | 0 to 24 | `12` | How round the corners are, in pixels. |
+| `frame` | `true`, `false` | `false` | Whether to draw a box around the whole board. GitHub already draws one around your README. |
+| `radius` | 0 to 24 | `12` | How round a frame's corners are, in pixels. Sections and number boxes are a little less round. |
 | `font` | `system`, `mono` | `system` | The visitor's own system font, or their monospace font. |
 | `dark` | a group, see below | The theme's own | Colours that replace the theme's own on the dark board. |
 | `light` | a group, see below | The theme's own | Colours that replace the theme's own on the light board. |
@@ -112,7 +113,7 @@ Each colour you leave out stays the theme's own. Write them as `"#rgb"`, `"#rrgg
 
 | Colour | Used for |
 |---|---|
-| `background` | The board. `#00000000` makes it see-through. |
+| `background` | Behind numbers, and around the sections if there's a `frame`. `#00000000` is see-through. |
 | `card` | Section backgrounds. |
 | `border` | Outlines and dividers. |
 | `text` | Main text. |

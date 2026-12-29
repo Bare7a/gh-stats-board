@@ -263,7 +263,7 @@ function Settings({
 
       <FoldingSection
         title="Look"
-        hint="Theme, icons, font, corners and colours"
+        hint="Theme, icons, font, frame, corners and colours"
         notice={<ContrastWarnings config={config} />}
       >
         <Choice
@@ -298,6 +298,12 @@ function Settings({
           ]}
           value={theme.font}
           onChange={(font) => change({ theme: { ...theme, font } })}
+        />
+        <Switch
+          label="Frame"
+          hint="A box around the whole board. GitHub already draws one around your README."
+          isOn={theme.frame}
+          onChange={(frame) => change({ theme: { ...theme, frame } })}
         />
         <NumberField
           label="Round corners"

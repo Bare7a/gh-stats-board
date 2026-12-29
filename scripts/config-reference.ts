@@ -48,7 +48,7 @@ const DEFAULTS: Readonly<Record<string, string>> = {
   version: "Required",
   username: "The repo's owner",
   layout: "From the preset",
-  width: "846, or 480 for `compact`",
+  width: "846, or 500 for `compact`",
   contributions: "From the preset",
   metrics: "From the preset",
   languages: "From the preset",

@@ -10,7 +10,7 @@ export interface LayoutSpec {
 
 /** All in pixels. */
 export interface Sizes {
-  /** Around the board. */
+  /** Between a frame and the sections. */
   padding: number;
   /** Between sections. */
   gap: number;
@@ -88,7 +88,8 @@ const DETAILED_SIZES: Sizes = {
 };
 
 export const LAYOUT_SPECS: Readonly<Record<LayoutName, LayoutSpec>> = {
-  default: { beside: { contributions: "rest", metrics: 216 }, sizes: DEFAULT_SIZES },
+  // Next to 213, a year's squares sit on whole pixels, so they look sharp.
+  default: { beside: { contributions: "rest", metrics: 213 }, sizes: DEFAULT_SIZES },
   detailed: { beside: {}, sizes: DETAILED_SIZES },
   compact: { beside: {}, sizes: COMPACT_SIZES },
 };

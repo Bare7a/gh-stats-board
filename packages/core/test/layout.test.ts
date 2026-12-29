@@ -62,6 +62,8 @@ function overlaps(a: Box, b: Box): boolean {
 /** Everything wrong with a board, in words. */
 function flaws(settings: Config, scene: Scene): string[] {
   const { sizes } = LAYOUT_SPECS[settings.layout];
+  const { frame } = settings.theme;
+  const padding = frame ? sizes.padding : 0;
   const { board } = scene;
   const found: string[] = [];
   const say = (what: string, box: Box) => {
@@ -72,13 +74,14 @@ function flaws(settings: Config, scene: Scene): string[] {
   if (board.box.width !== settings.width)
     say("The board isn't as wide as the config says", board.box);
   if (!Number.isInteger(board.box.height)) say("The height isn't a whole number", board.box);
+  if ((board.type === "panel") !== frame) say(`The frame isn't ${frame}`, board.box);
   checkNode(board, new TextMeter(settings.theme.font), say);
 
   // Rows go from edge to edge, with the same gap everywhere.
   const rows = Map.groupBy(board.children as Panel[], (section) => section.box.y);
-  let y = sizes.padding;
+  let y = padding;
   for (const row of rows.values()) {
-    let x = sizes.padding;
+    let x = padding;
     for (const { name, box } of row) {
       if (Math.abs(box.y - y) > EPSILON) say(`${name} leaves a gap above it`, box);
       if (Math.abs(box.x - x) > EPSILON) say(`${name} leaves a gap beside it`, box);
@@ -86,7 +89,7 @@ function flaws(settings: Config, scene: Scene): string[] {
         say(`${name} is as tall as nothing else in its row`, box);
       x += box.width + sizes.gap;
     }
-    if (Math.abs(x - sizes.gap - (settings.width - sizes.padding)) > EPSILON) {
+    if (Math.abs(x - sizes.gap - (settings.width - padding)) > EPSILON) {
       say("A row doesn't reach the right edge", row[0]?.box ?? board.box);
     }
     for (const section of row) {
@@ -99,7 +102,7 @@ function flaws(settings: Config, scene: Scene): string[] {
     }
     y += (row[0]?.box.height ?? 0) + sizes.gap;
   }
-  if (Math.abs(y - sizes.gap + sizes.padding - board.box.height) > EPSILON) {
+  if (Math.abs(y - sizes.gap + padding - board.box.height) > EPSILON) {
     say("The board is taller than its rows", board.box);
   }
   return found;
@@ -205,7 +208,7 @@ describe("every board is sound", () => {
   const metricCounts = Array.from({ length: METRICS.length + 1 }, (_, count) => count);
 
   test.each([...LAYOUTS])("%s with every period, section and number of metrics", (layout) => {
-    for (const width of [320, 480, 575, 846, 1200]) {
+    for (const width of [320, 500, 575, 846, 1200]) {
       for (const count of metricCounts) {
         const metrics = count === 0 ? (false as const) : METRICS.slice(0, count);
         for (const languages of [false, { limit: 5 }] as const) {
@@ -242,7 +245,7 @@ describe("every board is sound", () => {
     for (const order of ORDERS) {
       for (const layout of LAYOUTS) {
         for (const period of PERIODS) {
-          for (const width of [320, 480, 700, 846, 1200]) {
+          for (const width of [320, 500, 700, 846, 1200]) {
             for (const font of ["system", "mono"] as const) {
               const metrics = [...METRICS];
               expectSound({
@@ -264,7 +267,9 @@ describe("every board is sound", () => {
     for (const layout of LAYOUTS) {
       for (const period of ["6m", "12m"] as const) {
         for (let width = 320; width <= 1200; width += 7) {
-          expectSound({ layout, width, contributions: { period } });
+          for (const frame of [true, false]) {
+            expectSound({ layout, width, contributions: { period }, theme: { frame } });
+          }
         }
       }
     }
@@ -284,13 +289,16 @@ describe("every board is sound", () => {
     }
   });
 
-  test("with every font, icon setting and radius", () => {
+  test("with every font, icon setting and radius, with and without a frame", () => {
     for (const layout of LAYOUTS) {
-      for (const width of [320, 480, 846]) {
+      for (const width of [320, 500, 846]) {
         for (const font of ["system", "mono"] as const) {
           for (const icons of [true, false, "sections", "metrics"] as const) {
             for (const radius of [0, 1, 12, 24]) {
-              expectSound({ layout, width, icons, theme: { font, radius }, metrics: [...METRICS] });
+              for (const frame of [true, false]) {
+                const theme = { font, radius, frame };
+                expectSound({ layout, width, icons, theme, metrics: [...METRICS] });
+              }
             }
           }
         }
@@ -303,7 +311,7 @@ describe("every board is sound", () => {
       const stats = fixture(name);
       for (const layout of LAYOUTS) {
         for (const period of PERIODS) {
-          for (const width of [320, 480, 846]) {
+          for (const width of [320, 500, 846]) {
             for (const limit of [1, 2, 5, 10]) {
               for (const percentages of [true, false]) {
                 expectSound(
@@ -471,12 +479,38 @@ describe("the layout steps", () => {
       width: Math.round(box.width),
     }));
 
-  test("default puts metrics beside contributions, at 216 pixels", () => {
+  test("default puts metrics beside contributions, at 213 pixels", () => {
     expect(sectionsOf({})).toEqual([
-      { name: "contributions", x: 24, width: 566 },
-      { name: "metrics", x: 606, width: 216 },
+      { name: "contributions", x: 0, width: 617 },
+      { name: "metrics", x: 633, width: 213 },
+      { name: "languages", x: 0, width: 846 },
+    ]);
+  });
+
+  test("a frame goes around the sections, which move in to make room", () => {
+    expect(sectionsOf({ theme: { frame: true } })).toEqual([
+      { name: "contributions", x: 24, width: 569 },
+      { name: "metrics", x: 609, width: 213 },
       { name: "languages", x: 24, width: 798 },
     ]);
+  });
+
+  test("a year's squares sit on whole pixels, so they look sharp", () => {
+    const sizes = (node: SceneNode): number[] =>
+      node.type === "cells" ? [node.size] : "children" in node ? node.children.flatMap(sizes) : [];
+    const files = [
+      ...PRESETS.map((preset) => ({ preset })),
+      ...LAYOUTS.map((layout) => ({ layout })),
+    ];
+    for (let drop = 0; drop < 7; drop += 1) {
+      const stats = fixture("developer");
+      stats.history?.days.splice(stats.history.days.length - drop);
+      stats.today = stats.history?.days.at(-1)?.date ?? stats.today;
+      for (const file of files) {
+        const [size = 0] = sizes(buildScene(config(file), stats).board);
+        expect({ ...file, size }).toEqual({ ...file, size: Math.round(size) });
+      }
+    }
   });
 
   test("the metrics column only gets wider when its numbers need it", () => {
@@ -484,12 +518,12 @@ describe("the layout steps", () => {
       metrics: ["contributions", "longest_streak"],
       theme: { font: "mono" },
     });
-    expect(metrics?.width).toBeGreaterThan(216);
-    expect(contributions?.width).toBe(798 - 16 - (metrics?.width ?? 0));
-    expect(metrics?.x).toBe(24 + 798 - (metrics?.width ?? 0));
+    expect(metrics?.width).toBeGreaterThan(213);
+    expect(contributions?.width).toBe(846 - 16 - (metrics?.width ?? 0));
+    expect(metrics?.x).toBe(846 - (metrics?.width ?? 0));
     // Without that room, they go below each other.
     const narrow = sectionsOf({
-      width: 780,
+      width: 732,
       metrics: ["contributions", "longest_streak"],
       theme: { font: "mono" },
     });
@@ -510,10 +544,10 @@ describe("the layout steps", () => {
           ).board.children as Panel[]
         ).map(({ box }) => box.y),
       ).size;
-    // With nine metrics, the card is still more than half full.
+    // With ten metrics, the card is still more than half full.
     expect(rows(8, ["graph"])).toBe(1);
-    expect(rows(9, ["graph"])).toBe(1);
-    expect(rows(10, ["graph"])).toBe(2);
+    expect(rows(10, ["graph"])).toBe(1);
+    expect(rows(11, ["graph"])).toBe(2);
     expect(rows(13, ["graph"])).toBe(2);
     // Half a year has larger squares.
     expect(rows(13, ["graph"], "6m")).toBe(1);
@@ -560,7 +594,7 @@ describe("the layout steps", () => {
     expect(checked).toBeGreaterThan(5000);
     const rows = (count: number) =>
       new Set(boxesOf({ metrics: METRICS.slice(0, count) }).map(({ y }) => y)).size;
-    expect([8, 10, 11, 13].map(rows)).toEqual([1, 1, 2, 2]);
+    expect([8, 11, 12, 13].map(rows)).toEqual([1, 1, 2, 2]);
   });
 
   test("numbers go above, below or beside the graph, as they're listed", () => {
@@ -609,23 +643,23 @@ describe("the layout steps", () => {
     expect(rows({ order: apart })).toEqual(apart);
     expect(rows({ order: apart, languages: false })).toEqual(["contributions | metrics"]);
     expect(sectionsOf({ order: ["metrics"] }).slice(0, 2)).toEqual([
-      { name: "metrics", x: 24, width: 216 },
-      { name: "contributions", x: 256, width: 566 },
+      { name: "metrics", x: 0, width: 213 },
+      { name: "contributions", x: 229, width: 617 },
     ]);
   });
 
   test("a section alone in its row takes the full width", () => {
     expect(sectionsOf({ contributions: false })).toEqual([
-      { name: "metrics", x: 24, width: 798 },
-      { name: "languages", x: 24, width: 798 },
+      { name: "metrics", x: 0, width: 846 },
+      { name: "languages", x: 0, width: 846 },
     ]);
     expect(sectionsOf({ metrics: false, languages: false })).toEqual([
-      { name: "contributions", x: 24, width: 798 },
+      { name: "contributions", x: 0, width: 846 },
     ]);
   });
 
   test("a row that would get too narrow is stacked", () => {
-    expect(sectionsOf({ width: 600 }).map(({ width }) => width)).toEqual([552, 552, 552]);
+    expect(sectionsOf({ width: 600 }).map(({ width }) => width)).toEqual([600, 600, 600]);
   });
 
   test("numbers beside a graph fill the room they get", () => {
@@ -643,27 +677,19 @@ describe("the layout steps", () => {
     };
     const weeks = { contributions: { period: "6m" as const } };
     // Next to metrics, only a number below its label fits.
-    expect(beside(weeks)?.kind).toBe("stats");
+    expect(beside({ ...weeks, width: 798 })?.kind).toBe("stats");
     // With more room, lines go from edge to edge.
     expect(beside({ ...weeks, metrics: false })).toMatchObject({ kind: "rows" });
     expect(beside({ ...weeks, layout: "detailed" })).toMatchObject({ kind: "rows" });
     expect(beside({ layout: "compact", width: 1200 })).toMatchObject({ kind: "rows" });
     const { box } = beside({ ...weeks, metrics: false }) ?? { box: { x: 0, width: 0 } };
-    expect(box.x + box.width).toBe(846 - 24 - 18);
+    expect(box.x + box.width).toBe(846 - 18);
   });
 
   test("detailed and compact give every section its own row", () => {
-    for (const [layout, width] of [
-      ["detailed", 790],
-      ["compact", 448],
-    ] as const) {
-      expect(sectionsOf({ layout })).toEqual(
-        (["contributions", "metrics", "languages"] as const).map((name) => ({
-          name,
-          x: (config({ layout }).width - width) / 2,
-          width,
-        })),
-      );
+    for (const layout of ["detailed", "compact"] as const) {
+      const { width } = config({ layout });
+      expect(sectionsOf({ layout })).toEqual(SECTIONS.map((name) => ({ name, x: 0, width })));
     }
   });
 
@@ -687,7 +713,8 @@ describe("the layout steps", () => {
       const full = buildScene(config({ layout }), developer).board.box.height;
       for (const file of [
         { languages: false },
-        { metrics: false },
+        // Without them beside it, the graph grows into their room.
+        ...(layout === "default" ? [] : [{ metrics: false }]),
         { contributions: false },
         { contributions: { show: ["graph"] } },
         { metrics: ["stars"] },
@@ -714,7 +741,7 @@ describe("the layout steps", () => {
       collect(scene.board);
       return [...Map.groupBy(boxes, (box) => box.y).values()].map((row) => {
         const last = row.at(-1);
-        expect(last && right(last)).toBeCloseTo(width - 24 - 18, 5);
+        expect(last && right(last)).toBeCloseTo(width - 18, 5);
         return row.length;
       });
     };
@@ -731,7 +758,7 @@ describe("the layout steps", () => {
       if ("children" in node) node.children.forEach(collect);
     };
     for (const layout of LAYOUTS) {
-      for (const width of [320, 480, 846]) {
+      for (const width of [320, 500, 846]) {
         for (const font of ["system", "mono"] as const) {
           for (const period of PERIODS) {
             const settings = { layout, width, theme: { font }, metrics: [...METRICS] };
