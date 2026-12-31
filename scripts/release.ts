@@ -47,7 +47,7 @@ async function resume(root: string, tag: string): Promise<void> {
 export async function publishRelease(
   root: string,
   version: string,
-  createRelease: (tag: string, isPrerelease: boolean) => Promise<void>,
+  createRelease: (tag: string, isPrerelease: boolean, previous?: string) => Promise<void>,
 ): Promise<void> {
   const tag = `v${version}`;
   const isPrerelease = version.includes("-");
@@ -58,7 +58,15 @@ export async function publishRelease(
     // All of it or nothing.
     await git(root, ["push", "--atomic", "origin", ...refs]);
   }
-  await createRelease(tag, isPrerelease);
+  await createRelease(tag, isPrerelease, await previousTag(root, tag));
+}
+
+/** Where the notes start. GitHub can't tell by itself, as no tag is in a later one's history. */
+async function previousTag(root: string, tag: string): Promise<string | undefined> {
+  const subjects = await git(root, ["log", "--format=%s", `${tag}~2`]);
+  const tags = subjects.match(/(?<=^Release )v\d\S*$/gm) ?? [];
+  // So that 1.2.0 also lists what its betas brought.
+  return tag.includes("-") ? tags[0] : tags.find((other) => !other.includes("-"));
 }
 
 /** npm refuses leading zeros, as in `1.0.0-beta.01`. */
@@ -88,12 +96,14 @@ export function withVersion(text: string, current: string, version: string): str
   );
 }
 
-async function createRelease(tag: string, isPrerelease: boolean): Promise<void> {
+async function createRelease(tag: string, isPrerelease: boolean, previous?: string): Promise<void> {
   const gh = async (...args: string[]) =>
     Bun.spawn(["gh", "release", ...args], { stdout: "inherit", stderr: "inherit" }).exited;
   if ((await gh("view", tag)) === 0) return;
-  const flags = ["--verify-tag", "--generate-notes", ...(isPrerelease ? ["--prerelease"] : [])];
-  if ((await gh("create", tag, "--title", tag, ...flags)) !== 0) {
+  const flags = ["--title", `GH Stats Board ${tag}`, "--verify-tag", "--generate-notes"];
+  if (previous !== undefined) flags.push("--notes-start-tag", previous);
+  if (isPrerelease) flags.push("--prerelease");
+  if ((await gh("create", tag, ...flags)) !== 0) {
     throw new Error(`${tag} is tagged, but has no release yet. Run this again.`);
   }
 }
