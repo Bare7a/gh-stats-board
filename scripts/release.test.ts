@@ -16,8 +16,8 @@ let remote: string;
 const releases: string[] = [];
 
 const build = () => undefined;
-const createRelease = (tag: string, isPrerelease: boolean) => {
-  releases.push(`${tag}${isPrerelease ? " (prerelease)" : ""}`);
+const createRelease = (tag: string, isPrerelease: boolean, previous = "the start") => {
+  releases.push(`${tag}${isPrerelease ? " (prerelease)" : ""} since ${previous}`);
   return Promise.resolve();
 };
 
@@ -89,7 +89,7 @@ test("a release commits the version, and tags it with the built Action inside", 
   expect(await onGitHub("show", "v1.0.0:dist/action.js")).toBe("console.log('built');");
   expect(await onGitHub("rev-parse", "v1.0.0^")).toBe(await onGitHub("rev-parse", "master"));
   expect(await onGitHub("rev-parse", "v1")).toBe(await onGitHub("rev-parse", "v1.0.0"));
-  expect(releases).toEqual(["v1.0.0"]);
+  expect(releases).toEqual(["v1.0.0 since the start"]);
   expect(await git(root, ["status", "--porcelain"])).toBe("");
 });
 
@@ -97,9 +97,14 @@ test("the next one moves the major tag, and a prerelease doesn't", async () => {
   await release("1.1.0");
   expect(await onGitHub("rev-parse", "v1")).toBe(await onGitHub("rev-parse", "v1.1.0"));
   await release("1.2.0-beta.1");
+  await release("1.2.0-beta.2");
   expect(await onGitHub("rev-parse", "v1")).toBe(await onGitHub("rev-parse", "v1.1.0"));
   expect(await onGitHub("rev-parse", "v1.0.0")).not.toBe(await onGitHub("rev-parse", "v1.1.0"));
-  expect(releases.slice(1)).toEqual(["v1.1.0", "v1.2.0-beta.1 (prerelease)"]);
+  expect(releases.slice(1)).toEqual([
+    "v1.1.0 since v1.0.0",
+    "v1.2.0-beta.1 (prerelease) since v1.1.0",
+    "v1.2.0-beta.2 (prerelease) since v1.2.0-beta.1",
+  ]);
 });
 
 test("nothing is public until everything is ready", async () => {
@@ -110,7 +115,7 @@ test("nothing is public until everything is ready", async () => {
   // Packing failed, so the next run starts over.
   await git(root, ["tag", "--delete", "v1.3.0"]);
   await git(root, ["reset", "--quiet", "--hard", start]);
-  expect(releases).toHaveLength(3);
+  expect(releases).toHaveLength(4);
 });
 
 test("a run that failed after the push can be run again", async () => {
@@ -136,7 +141,8 @@ test("a run that failed after the push can be run again", async () => {
   // What the npm package is made from.
   expect(await Bun.file(join(root, "packages/cli/package.json")).text()).toBe(manifest("1.3.0"));
   await publishRelease(root, "1.3.0", createRelease);
-  expect(releases.at(-1)).toBe("v1.3.0");
+  // Not since the betas, or the notes would leave out what those brought.
+  expect(releases.at(-1)).toBe("v1.3.0 since v1.1.0");
   expect(await onGitHub("log", "-1", "--format=%s", "master")).toBe("Later work");
   const tags = (refs: string) => refs.split("\n").filter((ref) => ref.includes("refs/tags/"));
   expect(tags(await onGitHub("for-each-ref"))).toEqual(tags(pushed));
@@ -153,6 +159,7 @@ test("nothing is released from a folder with changes, or under a name that's tak
     "v1.0.0",
     "v1.1.0",
     "v1.2.0-beta.1",
+    "v1.2.0-beta.2",
     "v1.3.0",
   ]);
 });

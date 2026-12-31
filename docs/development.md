@@ -87,4 +87,6 @@ To release, open the **Actions** tab, pick **Release**, press **Run workflow** a
 
 Nothing is public before step 3. If something fails after it, choose **Re-run failed jobs** on the same run, and it goes on from there. If step 3 itself fails because `master` has moved in the meantime, start a new run. A version like `1.3.0-beta.1` doesn't move `v1`, and goes to npm as `next`. To try it, use its tag in your own profile repo once the run is green.
 
+The Marketplace isn't part of the workflow, because GitHub only offers that on its website. After every release but a beta, edit the release there, tick **Publish this Action to the GitHub Marketplace** and press **Update release**. Until then, the new version isn't listed, and a new name in `action.yml` doesn't show.
+
 The workflow needs no npm token, because npm trusts it: in the package's settings there, `release.yml` is the trusted publisher, with `npm publish` under **Allowed actions**. If the file or the repo gets a new name, set that up again and release within 2 days, or it expires.

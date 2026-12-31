@@ -106,7 +106,7 @@ describe("with only a keyboard", () => {
     const wide = await visitor.run<Part[]>(parts);
     const [title, controls, preview, files, footer] = wide;
     expect(titles(wide)).toEqual([
-      "gh-stats-board",
+      "GH Stats Board",
       "Start from a preset",
       "Preview",
       "Put it on your profile",
@@ -123,7 +123,7 @@ describe("with only a keyboard", () => {
     await visitor.until("document.querySelector('main h2').innerText === 'Preview'");
     const narrow = await visitor.run<Part[]>(parts);
     expect(titles(narrow)).toEqual([
-      "gh-stats-board",
+      "GH Stats Board",
       "Preview",
       "Start from a preset",
       "Put it on your profile",

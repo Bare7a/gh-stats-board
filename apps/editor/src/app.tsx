@@ -106,7 +106,7 @@ export function App() {
         <div className="flex min-w-0 items-center gap-3">
           <Logo />
           <div>
-            <h1 className="leading-tight font-semibold">gh-stats-board</h1>
+            <h1 className="leading-tight font-semibold">GH Stats Board</h1>
             <p className="text-xs text-soft">
               Your GitHub stats, as one board for your profile README
             </p>
@@ -176,7 +176,7 @@ function StarLink() {
       href={SOURCE_URL}
       target="_blank"
       rel="noreferrer"
-      aria-label="Star gh-stats-board on GitHub"
+      aria-label="Star GH Stats Board on GitHub"
       className={`${BUTTON_STYLES.normal} gap-1.5`}
     >
       <svg aria-hidden viewBox="0 0 16 16" className="size-4 fill-current text-warn">
@@ -212,7 +212,7 @@ function Footer() {
   return (
     <footer className="border-t border-line px-5 py-6 text-center text-xs text-balance text-soft lg:col-start-2 lg:px-8">
       <p>
-        gh-stats-board is free software. You can use, change and share it under the{" "}
+        GH Stats Board is free software. You can use, change and share it under the{" "}
         <FooterLink href="./LICENSE.txt">GNU GPL version 3</FooterLink>. It comes without any
         warranty.
       </p>
