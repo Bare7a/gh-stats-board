@@ -1,4 +1,4 @@
-# 📊 gh-stats-board
+# 📊 GH Stats Board
 
 ![Bun](https://img.shields.io/badge/Bun-1.5-f9f1e1?style=for-the-badge&logo=bun&logoColor=f9f1e1)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
